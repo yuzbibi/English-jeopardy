@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Jeopardy - 2学期まとめ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"UD Digi Kyokasho NK-R","UD Digi Kyokasho N-R","UD Digi Kyokasho NP-R","UDデジタル教科書体 NK-R","UDデジタル教科書体 N-R","Andika","Century Gothic","YuKyokasho","Hiragino Maru Gothic ProN",sans-serif;background:#1a237e;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+h1{margin:0;text-align:center;font-size:2rem;padding:4px 10px;letter-spacing:2px;color:#ffeb3b;text-shadow:2px 2px #0006;flex-shrink:0}
+button{font-family:inherit;cursor:pointer}
+#startscreen{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:20px 16px;overflow:auto}
+#setup{width:min(580px,100%);margin:0 auto;background:#fff;color:#222;border-radius:18px;padding:22px 24px;text-align:center}
+#setup input[type=text]{font-size:1.1rem;padding:6px;margin:4px;width:200px}
+.setpick{margin:14px 0 4px;font-weight:bold}
+.setpick select{font-size:1.1rem;padding:6px 10px;border-radius:8px;border:2px solid #7986cb;font-family:inherit;max-width:100%}
+.big{font-size:1.3rem;padding:10px 30px;border:none;border-radius:10px;background:#ff9800;color:#fff;margin-top:12px}
+#game{display:none;flex:1;flex-direction:column;justify-content:space-between;min-height:0;padding:12px 64px 12px}
+#board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:auto repeat(5,1fr);gap:6px;width:100%;max-width:1360px;margin:0 auto;flex:1;min-height:0}
+.cat{position:relative;background:#3949ab;text-align:center;padding:8px 6px;border-radius:8px;font-weight:bold;font-size:clamp(1.15rem,2.3vw,2rem);line-height:1.2;display:flex;flex-direction:column;justify-content:center;min-height:66px}
+.cat small{font-weight:normal;font-size:.58em;margin-top:2px;opacity:.9}
+.cell{position:relative;height:100%}
+.tile{width:100%;height:100%;min-height:54px;background:#1976d2;border:none;border-radius:8px;color:#ffeb3b;font-size:clamp(2rem,4.5vw,3.6rem);font-weight:bold;letter-spacing:1px;text-shadow:2px 2px #0006;transition:.15s}
+.tile:hover{transform:scale(1.03);background:#2196f3}
+.tile.done{background:#283593;color:#3949ab;cursor:default;transform:none;text-shadow:none}
+.ebtn{position:absolute;top:3px;right:3px;width:26px;height:26px;border:none;border-radius:50%;background:#ffffffcc;color:#222;font-size:.85rem;padding:0;line-height:26px;opacity:.55}
+.ebtn:hover{opacity:1}
+#scores{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:14px 0 4px;flex-shrink:0}
+.team{background:#fff;color:#222;border-radius:16px;padding:10px 24px;text-align:center;min-width:155px;flex:1 1 140px;max-width:220px}
+.team .n{font-weight:bold;font-size:clamp(1.1rem,1.5vw,1.45rem)}.team .s{font-size:clamp(2.1rem,4vh,3.2rem);font-weight:bold;line-height:1.1;margin-top:2px}
+.tools{text-align:center;margin-top:8px}
+.tools button{margin:3px;padding:6px 14px;border-radius:6px;border:none}
+/* 問題画面 */
+#modal{display:none;position:fixed;inset:0;background:#0d1342;z-index:10;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:auto}
+#pts{color:#ffeb3b;font-size:1.5rem}
+#cat{font-size:1.2rem;opacity:.8}
+#qimg{max-height:34vh;max-width:70vw;border-radius:12px;background:#fff8e1;padding:6px;margin-top:10px;image-rendering:auto}
+#q{font-size:clamp(1.6rem,4vw,3rem);margin:12px 0;max-width:1000px;line-height:1.4}
+#hint{font-size:1.3rem;color:#b3e5fc;min-height:1.6em}
+#ans{font-size:clamp(2rem,5vw,3.6rem);color:#76ff03;margin:10px 0;min-height:1.2em;font-weight:bold}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px}
+.row button{font-size:1.1rem;padding:8px 16px;border:none;border-radius:8px;background:#fff;color:#222}
+.row button.ok{background:#66bb6a;color:#fff}
+.row button.ng{background:#ef5350;color:#fff}
+.row button.on{outline:4px solid #ffeb3b}
+#timer{font-size:2.5rem;color:#ff8a80;height:3rem}
+#dd{display:none;font-size:2rem;color:#ff4081;font-weight:bold;animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.3}}
+/* 編集画面 */
+#ed{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:center;justify-content:center;padding:10px}
+#edbox{background:#fff;color:#222;border-radius:14px;padding:20px;width:min(640px,100%);max-height:94vh;overflow:auto}
+#edbox h3{margin:0 0 10px}
+#edbox label{display:block;font-weight:bold;margin-top:10px;font-size:.9rem}
+#edbox input[type=text],#edbox textarea{width:100%;font-size:1rem;padding:6px;border:1px solid #999;border-radius:6px;font-family:inherit}
+#edbox textarea{height:70px}
+#edimgprev{max-height:90px;display:block;margin-top:6px}
+.edbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.edbtns button{padding:8px 18px;border:none;border-radius:8px;font-size:1rem}
+.note{font-weight:normal;color:#666;font-size:.8rem}
+/* ===== ワクワクデザイン(ロイヤルブルー × ゴールド × 白 統一) ===== */
+body{background:radial-gradient(circle at 50% 15%,#1e3a8a 0%,#0f1c5c 50%,#070d2e 100%) fixed}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 120px 90px,#ffe082,transparent),radial-gradient(1.5px 1.5px at 200px 40px,#fff,transparent),radial-gradient(2px 2px at 70px 150px,#90caf9,transparent),radial-gradient(1.5px 1.5px at 260px 120px,#fff,transparent);
+  background-size:280px 180px;animation:twinkle 3s ease-in-out infinite alternate;opacity:.75}
+@keyframes twinkle{from{opacity:.3}to{opacity:.9}}
+#setup,#game{position:relative;z-index:1}
+h1{position:relative;z-index:1;font-size:clamp(2.4rem,5.5vw,4.4rem);margin:0 0 18px;padding:6px 12px;
+  background:linear-gradient(180deg,#fffde7 0%,#ffd54f 48%,#ff8f00 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  filter:drop-shadow(0 4px 12px rgba(255,213,79,.45)) drop-shadow(0 4px 0 #4a2800);
+  transition:font-size .65s cubic-bezier(.2,.8,.2,1),margin .65s ease,letter-spacing .65s ease}
+@keyframes titlePop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+#startscreen.intro h1{font-size:clamp(3.2rem,9.5vw,7.5rem);margin:0;letter-spacing:.06em;animation:titlePop .8s cubic-bezier(.2,1.2,.3,1)}
+#setup{border:4px solid #ffd54f;box-shadow:0 12px 36px rgba(0,0,0,.45),0 0 24px rgba(255,213,79,.3);max-height:80vh;opacity:1;transform:translateY(0);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1),max-height .65s ease,padding .65s ease,border-width .5s ease}
+#startscreen.intro #setup{max-height:0;opacity:0;padding-top:0;padding-bottom:0;border-width:0;margin:0;overflow:hidden;pointer-events:none;transform:translateY(28px);box-shadow:none}
+.big{background:linear-gradient(180deg,#ffca28,#f57c00);box-shadow:0 5px 0 #9a4700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);font-weight:bold;transition:.12s}
+.big:hover{transform:translateY(-2px) scale(1.05)}
+#board{gap:8px}
+.cat{background:linear-gradient(160deg,#1b2e7a,#0c1647);border:2.5px solid #ffd54f;color:#ffffff;box-shadow:0 4px 0 #050924,0 0 14px rgba(255,213,79,.22);text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.cat small{color:#ffe082;opacity:.95}
+.cell{animation:pop .5s backwards}
+.cell:nth-child(5n+6){animation-delay:.05s}.cell:nth-child(5n+7){animation-delay:.12s}.cell:nth-child(5n+8){animation-delay:.19s}.cell:nth-child(5n+9){animation-delay:.26s}.cell:nth-child(5n+10){animation-delay:.33s}
+@keyframes pop{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.tile{border:3px solid #b3e5fc;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45);transition:.15s}
+.tile.r0{background:linear-gradient(160deg,#4fc3f7,#0288d1);border:2.5px solid #b3e5fc;color:#ffffff;box-shadow:0 4px 0 #01579b,0 0 10px rgba(79,195,247,.35)}
+.tile.r1{background:linear-gradient(160deg,#2979ff,#1565c0);border:2.5px solid #90caf9;color:#fff9c4;box-shadow:0 5px 0 #0d47a1,0 0 12px rgba(41,121,255,.4)}
+.tile.r2{background:linear-gradient(160deg,#2563eb,#1e3a8a);border:3px solid #93c5fd;color:#ffee58;box-shadow:0 5px 0 #172554,0 0 14px rgba(59,130,246,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.tile.r3{background:linear-gradient(150deg,#1e3a8a 0%,#0f1c5c 60%,#1e40af 100%);border:3px solid #ffd54f;color:#ffea00;text-shadow:0 3px 0 #5d3200,0 0 10px rgba(255,213,79,.45);box-shadow:0 6px 0 #080d33,0 0 16px rgba(255,213,79,.4),inset 0 1px 0 rgba(255,236,153,.55)}
+.tile.r4{background:linear-gradient(145deg,#0d1547 0%,#1d328a 48%,#080d2e 100%);border:3.5px solid #ffd600;color:#ffea00;text-shadow:0 3px 0 #6d3b00,0 0 16px rgba(255,214,0,.85);box-shadow:0 6px 0 #04071a,0 0 24px rgba(255,214,0,.7),inset 0 0 18px rgba(255,214,0,.25)}
+.tile:hover{filter:brightness(1.12);transform:translateY(-4px) scale(1.05) rotate(-1deg);box-shadow:0 9px 0 rgba(0,0,0,.35),0 0 24px #ffeb3b}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tile.done{background:#1a237e66!important;border-color:#3949ab55!important;box-shadow:none!important;color:transparent!important;transform:none!important;filter:none!important}
+/* 編集ボタンは目立たなく(マウスを乗せた時だけはっきり) */
+.ebtn{width:20px;height:20px;line-height:20px;font-size:.65rem;top:2px;right:2px;background:transparent;color:#fff;opacity:.15;box-shadow:none}
+.cell:hover .ebtn,.cat:hover .ebtn{opacity:.8;background:#ffffffcc;color:#222}
+.ebtn:hover{opacity:1}
+.team{position:relative;cursor:pointer;background:linear-gradient(180deg,#ffffff,#eef2ff);border:3px solid #90caf9;box-shadow:0 4px 0 #0a1445;transition:transform .15s ease,box-shadow .15s ease}
+.team:hover{transform:translateY(-2px);box-shadow:0 6px 0 #0a1445,0 0 14px rgba(144,202,249,.45)}
+.team .n{color:#1a237e}
+.team .s{color:#0d47a1}
+.team.top{background:linear-gradient(180deg,#fffde7,#ffecb3);border-color:#ffd600;box-shadow:0 4px 0 #8a5600,0 0 20px rgba(255,214,0,.55)}
+.team.top .n{color:#6d3b00}
+.team.top .s{color:#b45309}
+.adjbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.adjbtns button{font-size:1.1rem;font-weight:bold;padding:8px 16px;border:none;border-radius:10px;background:#e8eaf6;color:#1a237e}
+.adjbtns button.plus{background:#dcfce7;color:#166534}
+.adjbtns button.minus{background:#fee2e2;color:#991b1b}
+.adjbtns button:hover{filter:brightness(.94)}
+#modal{background:radial-gradient(circle at 50% 25%,#3949ab 0%,#1a237e 55%,#0a0f3c 100%)}
+#modal>*{animation:rise .4s backwards}
+@keyframes rise{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+#pts{font-size:2rem;font-weight:bold;text-shadow:0 0 14px #ffeb3b}
+#q{text-shadow:2px 3px 0 #0006;font-weight:bold}
+#qimg{border:5px solid #ffeb3b;box-shadow:0 0 24px #ffeb3b99;max-height:38vh}
+#revbtn{font-size:1.2rem!important;font-weight:bold;letter-spacing:.06em;padding:11px 30px!important;border-radius:999px!important;background:linear-gradient(135deg,#fff3c4,#ffd54f)!important;color:#3e2723!important;border:2px solid rgba(255,255,255,.7)!important;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+#revbtn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.38);filter:brightness(1.04)}
+#revbtn:active{transform:translateY(1px);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#backbtn{font-size:1.05rem!important;font-weight:bold;letter-spacing:.05em;padding:10px 26px!important;border-radius:999px!important;background:rgba(255,255,255,.14)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.45)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(0,0,0,.22);transition:transform .18s ease,background .18s ease,border-color .18s ease}
+#backbtn:hover{background:rgba(255,255,255,.26)!important;border-color:rgba(255,255,255,.8)!important;transform:translateY(-2px)}
+#backbtn:active{transform:translateY(1px)}
+#ans{text-shadow:0 0 18px #76ff03;animation:rise .4s}
+#award button.ok{font-size:1.35rem;font-weight:bold;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);background:linear-gradient(160deg,#059669,#047857);border:2px solid #a7f3d0;box-shadow:0 5px 0 #064e3b,0 4px 12px rgba(0,0,0,.3);border-radius:999px;padding:10px 26px;transition:transform .12s ease,filter .12s ease}
+#award button.ok:hover{transform:translateY(-2px) scale(1.05);filter:brightness(1.12)}
+#award button.on{background:#475569!important;border-color:#94a3b8!important;box-shadow:none!important;outline:none;opacity:.55;transform:none!important}
+#dd{font-size:2.4rem;color:#ffeb3b;text-shadow:0 0 18px #ff4081,3px 3px #c2185b}
+/* ===== 設定(⚙) ===== */
+#gear{position:fixed;top:10px;right:10px;z-index:60;width:46px;height:46px;border-radius:50%;border:2.5px solid #ffd54f;background:#15256b;font-size:1.4rem;padding:0;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:.3s}
+#gear:hover{transform:rotate(60deg) scale(1.1)}
+#settings{display:none;position:fixed;top:64px;right:10px;z-index:60;width:min(400px,94vw);max-height:82vh;overflow:auto;background:#fff;color:#222;border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px #000a}
+#settings h3{margin:0 0 6px}
+.srow{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.srow b{width:100%;font-size:.85rem;color:#555}
+.srow button{padding:7px 12px;border:2px solid #c5cae9;border-radius:8px;background:#f5f5ff;font-size:.9rem}
+.srow button:hover{background:#e8eaf6}
+.srow button.cur{background:#3949ab;color:#fff;border-color:#3949ab}
+#key,#guide,#sguide{background:#f5f5f5;border-radius:8px;padding:10px;font-size:.84rem;max-height:42vh;overflow:auto;line-height:1.6}
+#key p,#guide p,#sguide p{margin:6px 0}
+#guide ol,#sguide ol{margin:6px 0;padding-left:1.3em}
+#guide li,#sguide li{margin:4px 0}
+/* ===== 見やすさ・鮮やかさ改善 ===== */
+#cat{font-size:1.25rem;color:#c5cae9;margin-top:2px;letter-spacing:.04em;flex-shrink:0}
+#pts{font-size:clamp(2rem,3.6vw,3.1rem);line-height:1.15;margin-top:8px;margin-bottom:12px;color:#ffea00;text-shadow:0 3px 0 #7a3e00,0 0 18px rgba(255,214,0,.55);min-height:2.8rem;flex-shrink:0}
+#ans{color:#0d1b5e;background:#ffffff;border:4px solid #ffd600;border-radius:20px;padding:10px 36px;text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 20px rgba(255,214,0,.45);animation:none;margin:0}
+#q{color:#ffffff;text-shadow:0 3px 8px rgba(0,0,0,.55);margin:4px 0}
+#dd{display:flex!important;visibility:hidden;align-items:center;justify-content:center;height:3.2rem;min-width:min(90vw,560px);margin-top:0;margin-bottom:12px;flex-shrink:0;
+  font-size:clamp(1.3rem,2.8vw,2rem);color:#fff;background:linear-gradient(90deg,#ad1457,#6a1b9a);border:3px solid #ffeb3b;border-radius:40px;
+  text-shadow:2px 2px 0 #000;animation:none;box-shadow:0 4px 0 #000a}
+#ansarea{min-height:3.8rem;display:flex;align-items:center;justify-content:center;margin:6px 0 10px;width:100%;flex-shrink:0}
+#award{min-height:56px;margin:14px 0 24px;gap:14px;flex-shrink:0}
+#backrow{margin-top:4px;flex-shrink:0}
+/* ===== 表示モード ===== */
+body.pc{height:100dvh;overflow:hidden}
+#qwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;margin:4px 0 8px;flex-shrink:0}
+body.pc #qwrap{max-width:94vw}
+body.pc #q{font-size:clamp(1.9rem,3.4vw,3.1rem);max-width:86vw;line-height:1.4}
+body.pc #qimg{height:clamp(220px,36vh,380px);width:auto;max-width:78vw;object-fit:contain;margin-top:0;flex-shrink:0}
+body.pc #ans{font-size:clamp(1.9rem,3.6vw,3.2rem);max-width:92vw}
+body.mobile #game{padding:10px 10px 16px}
+body.mobile .tile{height:clamp(64px,12vh,100px)}
+body.mobile #qwrap{gap:8px}
+body.mobile #q{font-size:clamp(1.4rem,5.5vw,2rem);max-width:94vw}
+body.mobile #qimg{height:clamp(180px,30vh,280px);width:auto;max-width:86vw;object-fit:contain;flex-shrink:0}
+/* 画像がある問題は、上下の余白を詰めて画像を大きく見やすくする */
+#modal.hasimg{padding:10px 20px}
+#modal.hasimg #dd{height:2.7rem;margin-bottom:4px;font-size:clamp(1.2rem,2.4vw,1.8rem)}
+#modal.hasimg #cat{font-size:1.05rem;margin-top:0}
+#modal.hasimg #pts{font-size:clamp(1.6rem,2.6vw,2.2rem);margin:2px 0 6px;min-height:2rem}
+#modal.hasimg #qwrap{gap:6px;margin:2px 0 4px}
+#modal.hasimg #q{font-size:clamp(1.5rem,2.5vw,2.2rem);margin:2px 0}
+#modal.hasimg #ansarea{min-height:3.2rem;margin:4px 0}
+#modal.hasimg #ans{padding:6px 28px;font-size:clamp(1.6rem,3vw,2.6rem)}
+#modal.hasimg #award{min-height:48px;margin:8px 0 12px}
+#modal.hasimg #backrow{margin-top:2px}
+body.mobile #ans{font-size:clamp(1.5rem,6vw,2.4rem)}
+</style>
+</head>
+<body>
+<canvas id="cf" style="position:fixed;inset:0;pointer-events:none;z-index:40"></canvas>
+<div id="stars"></div>
+<div id="startscreen" class="intro" onclick="showSetup()">
+  <h1>English Jeopardy</h1>
+  <div id="setup">
+    <h2>チーム設定</h2>
+    <p>チーム数:
+      <select id="nteams" onchange="drawNames()">
+        <option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option>
+      </select></p>
+    <div id="names"></div>
+    <p class="setpick">問題セット: <select class="setsel" onchange="switchSet(this.value)"></select></p>
+    <button class="big" onclick="start()">スタート！</button>
+  </div>
+</div>
+
+<div id="game">
+  <div id="board"></div>
+  <div id="scores"></div>
+</div>
+
+<button id="gear" onclick="toggleSettings()" title="設定">⚙️</button>
+<div id="settings">
+  <h3>⚙️ 設定</h3>
+  <div class="srow"><b>表示</b>
+    <button id="vm_pc" onclick="setView('pc')">💻 パソコン(16:9)</button>
+    <button id="vm_mobile" onclick="setView('mobile')">📱 スマホ</button></div>
+  <div class="srow"><b>ゲーム</b>
+    <button onclick="if(confirm('最初からやり直しますか？(問題の編集内容は残ります)'))location.reload()">🔄 リセット(最初から)</button></div>
+  <div class="srow"><b>ダブル・ボーナス</b>
+    <button id="bn_on" onclick="setBonus(true)">⭐ あり</button>
+    <button id="bn_off" onclick="setBonus(false)">なし</button></div>
+  <div class="srow"><b>🔊 効果音</b>
+    <button id="sfx_on" onclick="setSfx(true)">🔊 オン</button>
+    <button id="sfx_off" onclick="setSfx(false)">🔇 オフ</button></div>
+  <div class="srow"><b>問題セット（学年・学期ごと）</b>
+    <select class="setsel" onchange="switchSet(this.value)" style="font-size:1rem;padding:6px;border-radius:8px;width:100%"></select>
+    <button onclick="newSet(false)">＋ 新しいセット</button>
+    <button onclick="newSet(true)">📄 コピーして作る</button>
+    <button onclick="renameSet()">✏️ 名前を変える</button>
+    <button onclick="deleteSet()">🗑 削除</button></div>
+  <div class="srow"><b>📊 スプレッドシートで問題を入れ替える</b>
+    <button onclick="openPaste()" style="background:#3949ab;color:#fff;border-color:#3949ab;font-weight:bold">📋 表を貼り付けて取り込む</button>
+    <button onclick="exportCsv()">📥 ひな形CSVをダウンロード</button>
+    <button onclick="toggleSheetGuide()">❓ 手順を見る</button>
+    <details style="width:100%;margin-top:4px"><summary class="note" style="cursor:pointer">応用：公開URLで自動連動する</summary>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+        <input type="text" id="sheet_url" placeholder="「ウェブに公開(CSV)」のURLを貼り付け" style="width:100%;padding:6px;border:1px solid #999;border-radius:6px;font-size:.85rem">
+        <button onclick="syncSheet(true)">🔄 シートから更新</button>
+      </div>
+    </details>
+    <div id="sheet_stat" class="note" style="width:100%"></div></div>
+  <div id="sguide" style="display:none">
+    <b>📊 スプレッドシートで表をコピペして入れ替える手順</b>
+    <ol>
+      <li><b>ひな形を開く（初回のみ）</b><br>「📥 ひな形CSVをダウンロード」を押し、Googleドライブにアップロードして Googleスプレッドシートで開きます。</li>
+      <li><b>問題を編集する</b><br>シート上で 1行＝1問 として書き換えます。「セット」列の名前を変えると、学年・学期ごとのセットをまとめて作れます。</li>
+      <li><b>表をコピーする</b><br>スプレッドシートで入れたい範囲の表をドラッグして選択し、コピーします（<code>Ctrl+C</code> / <code>Cmd+C</code>）。見出し行が入っていても大丈夫です。</li>
+      <li><b>ゲームに貼り付ける</b><br>上の「<b>📋 表を貼り付けて取り込む</b>」を押し、枠の中に貼り付けて（<code>Ctrl+V</code> / <code>Cmd+V</code>）「取り込む」を押します。</li>
+    </ol>
+    <p><b>🖼️ 画像の入れ方</b><br>
+      「画像」列に <code>images/beach.png</code> のようなファイル名、または <b>Googleドライブの共有リンク</b>（「リンクを知っている全員」に共有したもの）をそのまま貼り付けられます。</p>
+    <p class="note">※ 同じ名前のセットは上書き、新しい名前のセットは自動で追加されます。公開設定やネットURL連携を使いたい場合は「応用：公開URLで自動連動する」から設定できます。</p>
+  </div>
+  <div class="srow"><b>問題</b>
+    <button onclick="toggleKey()">📋 先生用 答え一覧</button>
+    <button onclick="exportData()">💾 書き出し(全セット)</button>
+    <button onclick="document.getElementById('imp').click()">📂 読み込み</button>
+    <button onclick="resetData()">♻ 最初の問題に戻す</button>
+    <button onclick="toggleGuide()">📱 他の端末で使う方法</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)"></div>
+  <div id="key" style="display:none"></div>
+  <div id="guide" style="display:none">
+    <b>📱 編集した問題を他の端末で使う方法</b>
+    <p>編集した内容は、いま使っている端末のブラウザだけに保存されます。別のパソコンやクロームブックで使うときは、次の手順で移せます。</p>
+    <ol>
+      <li><b>保存する（編集した端末）</b><br>「💾 書き出し(全セット)」を押すと、すべての問題セットが1つのファイル（<code>jeopardy_questions.json</code>）にまとめてダウンロードされます。<br><span class="note">※ファイルの中身は開かなくて大丈夫です。</span></li>
+      <li><b>別の端末へ渡す</b><br>そのファイルを Googleドライブ に入れるか、メール・Classroom などで別の端末へ送ります。<br><span class="note">※ゲーム本体（<code>index.html</code>）と <code>images</code> フォルダも一緒に渡してください。</span></li>
+      <li><b>読み込む（使う端末）</b><br>別の端末でゲームを開き、⚙️ →「📂 読み込み」を押して、さきほどのファイルを選ぶと、問題セットが追加されます。<br><span class="note">※同じ名前のセットがあるときは、上書きするか確認されます。</span></li>
+    </ol>
+  </div>
+  <div class="srow"><button onclick="toggleSettings()" style="background:#ffeb3b">閉じる</button></div>
+</div>
+
+<div id="modal">
+  <div id="dd">⭐ DOUBLE POINTS! 得点2倍 ⭐</div>
+  <div id="cat"></div><div id="pts"></div>
+  <div id="qwrap">
+    <img id="qimg" referrerpolicy="no-referrer" style="display:none">
+    <div id="qimgerr" style="display:none;font-size:.95rem;color:#ffd54f;background:rgba(0,0,0,.35);padding:6px 14px;border-radius:10px"></div>
+    <div id="q"></div>
+  </div>
+  <div id="ansarea">
+    <button id="revbtn" onclick="reveal()">答えを見る</button>
+    <div id="ans" style="display:none"></div>
+  </div>
+  <div id="hint" style="display:none"></div><div id="timer" style="display:none"></div>
+  <div class="row" id="award"></div>
+  <div class="row" id="backrow"><button id="backbtn" onclick="closeQ()">← ボードにもどる</button></div>
+</div>
+
+<div id="ed"><div id="edbox"></div></div>
+
+<script>
+/* ===== 初期の問題(教科書 Unit 2: Lesson 3 / 4 / 5 より) =====
+   q:問題文 img:画像 a:答え h:ヒント s:答えの読み上げ(英語)  ※画面の✏️ボタンで自由に編集できます */
+const DEFAULT=[
+{cat:"Places 🏖️",sub:"Lesson 3 行った場所",qs:[
+ {q:"「海（ビーチ）」を英語で言おう！",img:"images/beach.png",a:"beach",h:"海",s:"beach"},
+ {q:"「動物園」を英語で言おう！",img:"images/zoo.png",a:"zoo",h:"動物園",s:"zoo"},
+ {q:"「私は動物園に行きました。」\nを英語で言おう。",img:"",a:"I went to the zoo.",h:"go の過去形は？",s:"I went to the zoo."},
+ {q:"「私は祖母の家に行きました。」\nを英語で言おう。",img:"",a:"I went to my grandmother's house.",h:"my grandmother's house",s:"I went to my grandmother's house."},
+ {q:"「私は山に行きました。\nキャンプを楽しみました。」\nを英語で言おう。(2文)",img:"",a:"I went to the mountains. I enjoyed camping.",h:"the mountains / camping",s:"I went to the mountains. I enjoyed camping."}]},
+{cat:"Summer 🍦",sub:"Lesson 3 したこと・楽しんだこと",qs:[
+ {q:"「アイスクリーム」を英語で言おう！",img:"images/icecream.png",a:"ice cream",h:"アイスクリーム",s:"ice cream"},
+ {q:"「スパゲッティ」を英語で言おう！",img:"images/spaghetti.png",a:"spaghetti",h:"スパゲッティ",s:"spaghetti"},
+ {q:"「私はケーキを作りました。」\nを英語で言おう。",img:"",a:"I made a cake.",h:"make の過去形は？",s:"I made a cake."},
+ {q:"「私はパンダを見ました。\nそれはかわいかったです。」\nを英語で言おう。",img:"",a:"I saw pandas. It was cute.",h:"see の過去形は？ / かわいい = cute",s:"I saw pandas. It was cute."},
+ {q:"夏休みにしたことを\n2文で言おう。",img:"",a:"例: I went to Hawaii. I enjoyed swimming.",h:"went / saw / ate / made / enjoyed",s:"I went to Hawaii. I enjoyed swimming."}]},
+{cat:"Then & Now ⏳",sub:"Lesson 4 昔と今",qs:[
+ {q:"「馬」を英語で言おう！",img:"images/horse.png",a:"horse",h:"馬",s:"horse"},
+ {q:"「カエル」を英語で言おう！",img:"images/frog.png",a:"frog",h:"カエル",s:"frog"},
+ {q:"「それは小さかったです。」\nを英語で言おう。",img:"",a:"It was small.",h:"is の過去形は？",s:"It was small."},
+ {q:"「それはひよこでした。\n今はニワトリです。」\nを英語で言おう。",img:"",a:"It was a chick. It is a chicken.",h:"was と is に注意",s:"It was a chick. It is a chicken."},
+ {q:"自分の大切なものを\n4文で紹介しよう。",img:"",a:"例: This is my ball. It was white. It is gray now. I like it.",h:"This is my ___. / It was ___. / It is ___ now. / I like it.",s:"This is my ball. It was white. It is gray now. I like it."}]},
+{cat:"School Events 🏫",sub:"Lesson 5 学校行事",qs:[
+ {q:"「運動会」を英語で言おう！",img:"",a:"sports day",h:"運動会",s:"sports day"},
+ {q:"「遠足（校外学習）」を英語で言おう！",img:"images/fieldtrip.png",a:"field trip (school trip)",h:"遠足・校外学習",s:"field trip"},
+ {q:"「私の一番の思い出は\n運動会です。」\nを英語で言おう。",img:"",a:"My best memory is the sports day.",h:"My best memory is ...",s:"My best memory is the sports day."},
+ {q:"「私たちは京都に行きました。」\nを英語で言おう。",img:"",a:"We went to Kyoto.",h:"「私たちは」= We",s:"We went to Kyoto."},
+ {q:"「私たちは清水寺を見ました。\nそれはすばらしかったです。」\nを英語で言おう。(2文)",img:"",a:"We saw Kiyomizu Temple. It was great.",h:"清水寺 = Kiyomizu Temple / すばらしい = great",s:"We saw Kiyomizu Temple. It was great."}]},
+{cat:"Challenge 🎯",sub:"ミックス・活用",qs:[
+ {q:"「博物館・美術館」を英語で言おう！",img:"images/museum.png",a:"museum",h:"博物館・美術館",s:"museum"},
+ {q:"「スタジアム（競技場）」を英語で言おう！",img:"images/stadium.png",a:"stadium",h:"スタジアム",s:"stadium"},
+ {q:"「私は読書を楽しみました。」\nを英語で言おう。",img:"",a:"I enjoyed reading books.",h:"enjoy + ~ing",s:"I enjoyed reading books."},
+ {q:"Who am I? 🍑\n“I went to Onigashima.”",img:"",a:"Momotaro (桃太郎)",h:"教科書 p.45 Who am I? クイズ",s:"I went to Onigashima."},
+ {q:"🎯 TEAM CHALLENGE 🎯\n全員で1文ずつ！\n6年生の思い出を3文つなげよう。",img:"",a:"例: We went to Kyoto. We saw Kiyomizu Temple. It was great.",h:"We went to ... → We saw ... → It was ...",s:"We went to Kyoto. We saw Kiyomizu Temple. It was great."}]}
+];
+/* ===== 5年 2学期(Lesson 3: He is my brother. / Lesson 4: I can jump high. / Lesson 5: She can bake cookies.) ===== */
+const DEFAULT_G5=[
+{cat:"Family & Friends 👨‍👩‍👧‍👦",sub:"Lesson 3 家族・友だち・性格",qs:[
+ {q:"「お母さん」を英語で言おう！",img:"images/g5_mother.png",a:"mother",h:"お母さん",s:"mother"},
+ {q:"「おじいさん」を英語で言おう！",img:"",a:"grandfather",h:"おじいさん",s:"grandfather"},
+ {q:"「彼は私の兄（弟）です。」\nを英語で言おう。",img:"",a:"He is my brother.",h:"He is my ...",s:"He is my brother."},
+ {q:"「彼女はやさしいです。」\nを英語で言おう。",img:"",a:"She is kind.",h:"やさしい = kind",s:"She is kind."},
+ {q:"家族や友だちを1人、\n3文で紹介しよう。\n(名前・関係・性格)",img:"",a:"例: This is Miho. She is my sister. She is friendly.",h:"This is ... / He・She is my ... / He・She is ...",s:"This is Miho. She is my sister. She is friendly."}]},
+{cat:"I can ...! 🏃",sub:"Lesson 4 できること",qs:[
+ {q:"「泳ぐ」を英語で言おう！",img:"",a:"swim",h:"泳ぐ",s:"swim"},
+ {q:"「ピアノを弾く」を英語で言おう！",img:"",a:"play the piano",h:"ピアノを弾く",s:"play the piano"},
+ {q:"「私は速く走ることができます。」\nを英語で言おう。",img:"",a:"I can run fast.",h:"I can ...",s:"I can run fast."},
+ {q:"「あなたは料理が上手にできますか？」\nを英語で言おう。",img:"",a:"Can you cook well?",h:"Can you ...?",s:"Can you cook well?"},
+ {q:"自分ができることとできないことを\n2文で言おう。\n(I can ... / I can't ...)",img:"",a:"例: I can swim well. I can't play the piano.",h:"I can ... / I can't ...",s:"I can swim well. I can't play the piano."}]},
+{cat:"Jobs 👩‍⚕️",sub:"Lesson 5 職業",qs:[
+ {q:"「医者」を英語で言おう！",img:"",a:"doctor",h:"医者",s:"doctor"},
+ {q:"「警察官」を英語で言おう！",img:"images/g5_police.png",a:"police officer",h:"警察官",s:"police officer"},
+ {q:"「彼は獣医（vet）です。」\nを英語で言おう。",img:"",a:"He is a vet.",h:"He is a ...",s:"He is a vet."},
+ {q:"「彼女はクッキーを焼くことができます。」\nを英語で言おう。",img:"",a:"She can bake cookies.",h:"焼く = bake",s:"She can bake cookies."},
+ {q:"「彼は先生です。\n英語を話すことができます。」\nを英語で言おう。(2文)",img:"",a:"He is a teacher. He can speak English.",h:"teacher / speak English",s:"He is a teacher. He can speak English."}]},
+{cat:"Good at ... ⭐",sub:"Lesson 5 得意なこと",qs:[
+ {q:"「サッカー」を英語で言おう！",img:"",a:"soccer",h:"サッカー",s:"soccer"},
+ {q:"「料理」を英語で言おう！",img:"",a:"cooking",h:"料理",s:"cooking"},
+ {q:"「彼女はテニスが得意です。」\nを英語で言おう。",img:"",a:"She is good at tennis.",h:"得意 = good at",s:"She is good at tennis."},
+ {q:"「彼は泳ぐことが得意です。」\nを英語で言おう。",img:"",a:"He is good at swimming.",h:"swimming",s:"He is good at swimming."},
+ {q:"友だちや家族の得意なことを\n2文で紹介しよう。\n(This is ... / He・She is good at ...)",img:"",a:"例: This is Ken. He is good at basketball.",h:"This is ... / He・She is good at ...",s:"This is Ken. He is good at basketball."}]},
+{cat:"Challenge 🎯",sub:"ミックス・クイズ",qs:[
+ {q:"「パン屋さん」を英語で言おう！",img:"",a:"baker",h:"パン屋さん",s:"baker"},
+ {q:"「スキーをする」を英語で言おう！",img:"",a:"ski",h:"スキーをする",s:"ski"},
+ {q:"「あなたはピアノを弾けますか？」に\n「はい、できます。」と答えよう。",img:"",a:"Yes, I can.",h:"Yes, I ...",s:"Yes, I can."},
+ {q:"Who am I? 🦘\n“I can jump high.\nI can't swim.”",img:"",a:"kangaroo (カンガルー)",h:"教科書 p.57 動物なりきりクイズ",s:"I can jump high. I can't swim."},
+ {q:"🎯 TEAM CHALLENGE 🎯\n全員で1文ずつ！\nあこがれの人や友だちを3文で紹介しよう。",img:"",a:"例: This is Ken. He is a soccer player. He can run fast. He is good at soccer.",h:"This is ... / He・She is a ... / He・She can ... / He・She is good at ...",s:"This is Ken. He is a soccer player. He can run fast."}]}
+];
+/* ===== 問題セット(学年・学期ごと) =====
+   localStorage に {cur:選択中のid, sets:[{id,name,base,data}]} を保存。base=='default'/'default_g5' は最初の問題へ戻せる */
+const KEY='jeopardy_data_v2',SKEY='jeopardy_sets_v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function blankData(){return [1,2,3,4,5].map(n=>({cat:'Category '+n,sub:'',qs:PTS_INIT.map(()=>({q:'(問題を入力)',img:'',a:'(答えを入力)'}))}))}
+const PTS_INIT=[100,200,300,400,500];
+let STORE=loadStore();
+function loadStore(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SKEY));
+    if(s&&s.sets&&s.sets.length){
+      // 既存のブラウザにも「5年 2学期」を自動で追加
+      if(!s.sets.some(x=>x.base=='default_g5'||x.name=='5年 2学期')){
+        s.sets.push({id:newId(),name:'5年 2学期',base:'default_g5',data:clone(DEFAULT_G5)});
+      }
+      return s;
+    }
+  }catch(e){}
+  // 以前の編集内容があれば引き継ぐ
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  const id6=newId(),id5=newId();
+  return {cur:id6,sets:[
+    {id:id6,name:'6年 2学期',base:'default',data:(d&&d.length==5)?d:clone(DEFAULT)},
+    {id:id5,name:'5年 2学期',base:'default_g5',data:clone(DEFAULT_G5)}
+  ]};
+}
+const curSet=()=>STORE.sets.find(s=>s.id==STORE.cur)||STORE.sets[0];
+let DATA=curSet().data;
+function save(){try{curSet().data=DATA;localStorage.setItem(SKEY,JSON.stringify(STORE))}catch(e){alert('保存容量がいっぱいです。画像を減らすか、使わないセットを書き出してから削除してください。')}}
+function drawSetSel(){
+  document.querySelectorAll('.setsel').forEach(sel=>{
+    sel.innerHTML=STORE.sets.map(s=>`<option value="${s.id}" ${s.id==STORE.cur?'selected':''}>${esc(s.name)}</option>`).join('');
+  });
+}
+const gameStarted=()=>document.getElementById('game').style.display=='flex';
+function applySet(){
+  DATA=curSet().data;save();drawSetSel();buildKey();
+  if(gameStarted()){used=new Set();buildBoard()}
+}
+function switchSet(id){
+  if(id==STORE.cur)return;
+  if(gameStarted()&&used.size&&!confirm('問題セットを切り替えると、ボードが新しくなります。(チームの得点はそのまま)\n切り替えますか？')){drawSetSel();return}
+  STORE.cur=id;applySet();
+}
+function newSet(copy){
+  const name=prompt(copy?'コピーして作るセットの名前(例: 6年 3学期)':'新しいセットの名前(例: 6年 3学期)',copy?curSet().name+' のコピー':'');
+  if(!name||!name.trim())return;
+  const s={id:newId(),name:name.trim(),base:copy?curSet().base:'',data:copy?clone(DATA):blankData()};
+  STORE.sets.push(s);STORE.cur=s.id;applySet();
+  if(!copy)alert('「'+s.name+'」を作りました。\nスタート後、ボードの各マスやカテゴリーにマウスを乗せると出る ✏️ から問題を入力できます。');
+}
+function renameSet(){
+  const s=curSet(),name=prompt('セットの名前',s.name);
+  if(!name||!name.trim())return;s.name=name.trim();save();drawSetSel();
+}
+function deleteSet(){
+  if(STORE.sets.length<=1){alert('セットが1つしかないので削除できません。');return}
+  const s=curSet();
+  if(!confirm('「'+s.name+'」を削除しますか？\n(元に戻せません。必要なら先に「書き出し」をしておいてください)'))return;
+  STORE.sets=STORE.sets.filter(x=>x.id!=s.id);STORE.cur=STORE.sets[0].id;applySet();
+}
+const PTS=[100,200,300,400,500];
+let teams=[],cur=null,SPECIAL={},spT=null,tInt=null,used=new Set();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const br=s=>esc(s).replace(/\n/g,'<br>');
+// Googleドライブの共有URLを複数の表示用URL候補に変換
+function imgCandidates(u){
+  u=String(u||'').trim();
+  if(!u)return [];
+  if(u.startsWith('data:'))return [u];
+  const m=u.match(/drive\.google\.com\/(?:.*\/file\/d\/|file\/d\/|.*[?&]id=)([a-zA-Z0-9_-]{10,})/);
+  if(m)return [
+    'https://lh3.googleusercontent.com/d/'+m[1]+'=w1000',
+    'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000',
+    'https://drive.google.com/uc?export=view&id='+m[1]
+  ];
+  return [u];
+}
+function resolveImgUrl(u){return imgCandidates(u)[0]||''}
+function loadImg(el,raw,errEl){
+  const list=imgCandidates(raw);
+  if(errEl){errEl.style.display='none';errEl.textContent=''}
+  if(!list.length){el.style.display='none';el.removeAttribute('src');return}
+  let idx=0;
+  el.style.display='inline-block';
+  el.onerror=()=>{
+    idx++;
+    if(idx<list.length){el.src=list[idx]}
+    else{
+      el.style.display='none';
+      if(errEl){
+        const isDrive=/drive\.google\.com/.test(raw);
+        errEl.textContent=isDrive?'⚠️ Googleドライブの画像を表示できません（「リンクを知っている全員」に共有されているか確認してください）':'⚠️ 画像が見つかりません: '+raw;
+        errEl.style.display='block';
+      }
+    }
+  };
+  el.onload=()=>{if(errEl)errEl.style.display='none'};
+  el.src=list[0];
+}
+
+function drawNames(){
+  const n=+document.getElementById('nteams').value,box=document.getElementById('names');
+  box.innerHTML='';
+  for(let i=0;i<n;i++)box.innerHTML+=`<div>チーム${i+1}: <input type="text" value="Team ${i+1}"></div>`;
+}
+drawNames();
+drawSetSel();
+// 起動時はタイトルを大きく表示し、2秒後にチーム設定を表示
+let introDone=false;
+function showSetup(){
+  if(introDone)return;
+  introDone=true;
+  document.getElementById('startscreen').classList.remove('intro');
+}
+setTimeout(showSetup,2000);
+
+function start(){
+  teams=[...document.querySelectorAll('#names input')].map(i=>({n:i.value||'Team',s:0}));
+  document.getElementById('startscreen').style.display='none';
+  document.getElementById('game').style.display='flex';
+  // 25マスからランダムに7マス: 先頭2つ=ダブル、残り5つ=ボーナス(+100〜+500を1つずつ)
+  const idx=[...Array(25).keys()].sort(()=>Math.random()-.5).slice(0,7),bv=[100,200,300,400,500].sort(()=>Math.random()-.5);
+  SPECIAL={};idx.forEach((k,n)=>SPECIAL[k]=n<2?{t:'double'}:{t:'bonus',v:bv[n-2]});
+  buildBoard();drawScores();buildKey();
+}
+function buildBoard(){
+  const b=document.getElementById('board');b.innerHTML='';
+  DATA.forEach((c,ci)=>{
+    b.innerHTML+=`<div class="cat">${esc(c.cat)}<small>${esc(c.sub)}</small><button class="ebtn" title="カテゴリーを編集" onclick="editCat(${ci})">✏️</button></div>`;
+  });
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const isUsed=used.has(c+'_'+r);
+    b.innerHTML+=`<div class="cell"><button class="tile r${r} ${isUsed?'done':''}" onclick="openQ(${c},${r})">${isUsed?'':PTS[r]}</button><button class="ebtn" title="問題を編集" onclick="editQ(${c},${r})">✏️</button></div>`;
+  }
+}
+function drawScores(){
+  const maxS=teams.length?Math.max(...teams.map(t=>t.s)):0;
+  document.getElementById('scores').innerHTML=teams.map((t,i)=>{
+    const top=maxS>0&&t.s===maxS;
+    return `<div class="team ${top?'top':''}" onclick="openAdj(${i})" title="クリックで得点を微調整"><div class="n">${top?'👑 ':''}${esc(t.n)}</div><div class="s">${t.s}</div></div>`;
+  }).join('');
+}
+function openAdj(i){
+  const t=teams[i];
+  openEd(`<h3>🎯 得点の微調整：${esc(t.n)}</h3>
+  <p style="text-align:center;font-size:2rem;font-weight:bold;margin:8px 0;color:#1a237e" id="adj_val">${t.s}</p>
+  <div class="adjbtns">
+    <button class="minus" onclick="stepAdj(${i},-500)">−500</button>
+    <button class="minus" onclick="stepAdj(${i},-100)">−100</button>
+    <button class="plus" onclick="stepAdj(${i},100)">＋100</button>
+    <button class="plus" onclick="stepAdj(${i},500)">＋500</button>
+  </div>
+  <label>直接入力して変更</label>
+  <input type="text" id="adj_in" value="${t.s}" inputmode="numeric">
+  <div class="edbtns"><button onclick="closeEd()">閉じる</button><button style="background:#1976d2;color:#fff" onclick="applyAdj(${i})">この点数にする</button></div>`);
+}
+function stepAdj(i,d){
+  teams[i].s+=d;drawScores();
+  const v=document.getElementById('adj_val'),inp=document.getElementById('adj_in');
+  if(v)v.textContent=teams[i].s;if(inp)inp.value=teams[i].s;
+}
+function applyAdj(i){
+  const n=parseInt(document.getElementById('adj_in').value,10);
+  if(!isNaN(n)){teams[i].s=n;drawScores()}
+  closeEd();
+}
+function renderQ(){
+  const d=DATA[cur.c].qs[cur.r];cur.d=d;
+  document.getElementById('modal').classList.toggle('hasimg',!!(d.img&&String(d.img).trim()));
+  document.getElementById('cat').textContent=DATA[cur.c].cat+' / '+DATA[cur.c].sub;
+  document.getElementById('pts').textContent=PTS[cur.r]+' points';
+  loadImg(document.getElementById('qimg'),d.img,document.getElementById('qimgerr'));
+  document.getElementById('q').innerHTML=qHtml(d.q);
+}
+// 問題文の改行をそのまま反映
+const qHtml=s=>br(s);
+function openQ(c,r){
+  if(used.has(c+'_'+r)&&!confirm('このマスは使用済みです。もう一度出題しますか？'))return;
+  cur={c,r,sp:BONUS_ON?(SPECIAL[r*5+c]||null):null};
+  clearTimeout(spT);
+  document.getElementById('dd').style.visibility='hidden';
+  renderQ();
+  const a=document.getElementById('ans');a.textContent='';a.style.display='none';
+  document.getElementById('award').innerHTML='';
+  document.getElementById('revbtn').style.display='';
+  document.getElementById('modal').style.display='flex';
+  sfx('open');
+}
+function reveal(){
+  used.add(cur.c+'_'+cur.r);buildBoard();
+  document.getElementById('revbtn').style.display='none';
+  const a=document.getElementById('ans');a.textContent=cur.d.a;a.style.display='block';
+  sfx('reveal');
+  const dd=document.getElementById('dd'),pts=document.getElementById('pts');
+  dd.style.visibility='hidden';
+  // 2秒後にダブル/ボーナスを発表し、加点ボタンを表示
+  spT=setTimeout(()=>{
+    const base=PTS[cur.r];
+    let p=base;
+    if(cur.sp&&cur.sp.t=='double'){
+      p=base*2;
+      dd.textContent='⭐ DOUBLE POINTS! 得点2倍 ⭐';
+      dd.style.visibility='visible';
+      pts.textContent=base+' × 2 = '+p+' points';
+      sfx('bonus');
+      confetti();
+    }else if(cur.sp&&cur.sp.t=='bonus'){
+      p=base+cur.sp.v;
+      dd.textContent='🎁 BONUS! +'+cur.sp.v+' 🎁';
+      dd.style.visibility='visible';
+      pts.textContent=base+' + '+cur.sp.v+' = '+p+' points';
+      sfx('bonus');
+      confetti();
+    }else{
+      pts.textContent=p+' points';
+    }
+    cur.finalPts=p;
+    document.getElementById('award').innerHTML=teams.map((t,i)=>`<button class="ok" onclick="award(${i},this)">${esc(t.n)}</button>`).join('');
+  },2000);
+}
+function award(i,btn){
+  const p=cur.finalPts??PTS[cur.r];
+  teams[i].s+=p;
+  drawScores();
+  btn.textContent=teams[i].n+' (+'+p+')';
+  btn.classList.add('on');
+  btn.disabled=true;
+  sfx('award');
+  confetti();
+}
+function confetti(){
+  const cv=document.getElementById('cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#ffeb3b','#ff4081','#00e5ff','#76ff03','#ff9800','#e040fb'];
+  const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.55,vx:(Math.random()-.5)*22,vy:-Math.random()*20-6,c:cols[Math.random()*6|0],s:6+Math.random()*8,r:Math.random()*6}));
+  let f=0;(function loop(){x.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+    if(++f<110)requestAnimationFrame(loop);else x.clearRect(0,0,cv.width,cv.height)})();
+}
+function closeQ(){document.getElementById('modal').style.display='none';clearTimeout(spT);clearInterval(tInt)}
+function say(){
+  const txt=cur.d.q.replace(/[^\x00-\x7F’“”]/g,' ').replace(/_{2,}/g,' blank ').replace(/\s+/g,' ').trim();
+  if(/[A-Za-z]{3}/.test(txt))speak(txt);
+}
+function timer(n){
+  clearInterval(tInt);const el=document.getElementById('timer');el.textContent=n;
+  tInt=setInterval(()=>{n--;el.textContent=n>0?n:'⏰ Time up!';if(n<=0)clearInterval(tInt)},1000);
+}
+function buildKey(){
+  document.getElementById('key').innerHTML='<b>先生用 答え一覧</b><br>'+DATA.map(c=>
+    `<p><b>${esc(c.cat)}</b><br>`+c.qs.map((q,i)=>`${PTS[i]}: ${esc(q.q.replace(/\n/g,' '))} → <b>${esc(q.a)}</b>`).join('<br>')+'</p>').join('');
+}
+function toggleKey(){buildKey();const k=document.getElementById('key');k.style.display=k.style.display=='none'?'block':'none'}
+function toggleGuide(){const g=document.getElementById('guide');g.style.display=g.style.display=='none'?'block':'none'}
+function toggleSheetGuide(){const g=document.getElementById('sguide');g.style.display=g.style.display=='none'?'block':'none'}
+function toggleSettings(){const s=document.getElementById('settings');s.style.display=s.style.display=='block'?'none':'block'}
+/* 表示モード: pc=16:9向け(問題文は自動で折り返し・画像は左) / mobile=スマホ向け(問題文の改行をそのまま表示) */
+let VIEW=localStorage.getItem('jeopardy_view')||(innerWidth>=900?'pc':'mobile');
+function setView(v){
+  VIEW=v;localStorage.setItem('jeopardy_view',v);document.body.className=v;
+  document.getElementById('vm_pc').classList.toggle('cur',v=='pc');
+  document.getElementById('vm_mobile').classList.toggle('cur',v=='mobile');
+  if(cur&&document.getElementById('modal').style.display=='flex')document.getElementById('q').innerHTML=qHtml(cur.d.q);
+}
+setView(VIEW);
+/* ダブル・ボーナスの有無(この端末に保存) */
+let BONUS_ON=localStorage.getItem('jeopardy_bonus')!=='off';
+function setBonus(on){
+  BONUS_ON=on;localStorage.setItem('jeopardy_bonus',on?'on':'off');
+  document.getElementById('bn_on').classList.toggle('cur',on);
+  document.getElementById('bn_off').classList.toggle('cur',!on);
+}
+setBonus(BONUS_ON);
+/* 効果音(Web Audio API・オフライン動作・この端末に保存) */
+let SFX_ON=localStorage.getItem('jeopardy_sfx')!=='off',actx=null;
+function setSfx(on){
+  SFX_ON=on;localStorage.setItem('jeopardy_sfx',on?'on':'off');
+  document.getElementById('sfx_on').classList.toggle('cur',on);
+  document.getElementById('sfx_off').classList.toggle('cur',!on);
+  if(on)sfx('open');
+}
+function sfx(kind){
+  if(!SFX_ON)return;
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    if(!actx)actx=new C();
+    if(actx.state=='suspended')actx.resume();
+    const now=actx.currentTime;
+    const tone=(freq,t0,dur,type='triangle',vol=.16)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type;o.frequency.setValueAtTime(freq,now+t0);
+      g.gain.setValueAtTime(.0001,now+t0);
+      g.gain.linearRampToValueAtTime(vol,now+t0+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,now+t0+dur);
+      o.connect(g);g.connect(actx.destination);
+      o.start(now+t0);o.stop(now+t0+dur+.02);
+    };
+    if(kind=='open'){tone(523.25,0,.11,'triangle',.14);tone(783.99,.07,.16,'triangle',.14)}
+    else if(kind=='reveal'){tone(659.25,0,.12,'sine',.14);tone(987.77,.08,.22,'sine',.15)}
+    else if(kind=='bonus'){tone(523.25,0,.12,'triangle',.18);tone(659.25,.09,.12,'triangle',.18);tone(783.99,.18,.12,'triangle',.18);tone(1046.5,.27,.42,'triangle',.22);tone(523.25,.27,.42,'sine',.12)}
+    else if(kind=='award'){tone(659.25,0,.14,'sine',.18);tone(1046.5,.11,.32,'sine',.2)}
+  }catch(e){}
+}
+setSfx(SFX_ON);
+
+/* ===== 編集機能 ===== */
+let edImg='';
+function openEd(html){const e=document.getElementById('ed');document.getElementById('edbox').innerHTML=html;e.style.display='flex'}
+function closeEd(){document.getElementById('ed').style.display='none'}
+function editCat(ci){
+  const c=DATA[ci];
+  openEd(`<h3>✏️ カテゴリーの編集</h3>
+  <label>カテゴリー名(絵文字もOK)</label><input type="text" id="e_cat" value="${esc(c.cat)}">
+  <label>サブタイトル</label><input type="text" id="e_sub" value="${esc(c.sub)}">
+  <div class="edbtns"><button onclick="closeEd()">キャンセル</button><button style="background:#1976d2;color:#fff" onclick="saveCat(${ci})">保存</button></div>`);
+}
+function saveCat(ci){
+  DATA[ci].cat=document.getElementById('e_cat').value;DATA[ci].sub=document.getElementById('e_sub').value;
+  save();closeEd();buildBoard();buildKey();
+}
+function editQ(c,r){
+  const d=DATA[c].qs[r];edImg=d.img||'';
+  openEd(`<h3>✏️ 問題の編集 <span class="note">${esc(DATA[c].cat)} / ${PTS[r]}点</span></h3>
+  <label>問題文 <span class="note">(改行できます)</span></label><textarea id="e_q">${esc(d.q)}</textarea>
+  <label>画像 <span class="note">(ファイルを選ぶか、URL / images/〇〇.png を入力)</span></label>
+  <input type="text" id="e_imgurl" value="${esc(edImg.startsWith('data:')?'':edImg)}" placeholder="例: images/beach.png または Googleドライブ共有リンク" oninput="edImg=this.value.trim();loadImg(document.getElementById('edimgprev'),edImg)" style="margin-bottom:6px">
+  <input type="file" accept="image/*" onchange="pickImg(this)">
+  <img id="edimgprev" referrerpolicy="no-referrer" src="${esc(resolveImgUrl(edImg))}" style="${edImg?'':'display:none'}">
+  <button onclick="edImg='';document.getElementById('e_imgurl').value='';document.getElementById('edimgprev').style.display='none'" style="margin-top:4px">画像を外す</button>
+  <label>答え</label><textarea id="e_a">${esc(d.a)}</textarea>
+  <div class="edbtns"><button onclick="closeEd()">キャンセル</button><button style="background:#1976d2;color:#fff" onclick="saveQ(${c},${r})">保存</button></div>`);
+}
+function pickImg(inp){
+  const f=inp.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{const im=new Image();im.onload=()=>{
+    const m=Math.min(1,700/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+    cv.width=im.width*m;cv.height=im.height*m;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    edImg=cv.toDataURL('image/jpeg',.85);
+    const u=document.getElementById('e_imgurl');if(u)u.value='';
+    const p=document.getElementById('edimgprev');p.src=edImg;p.style.display='block'};
+    im.src=rd.result};
+  rd.readAsDataURL(f);
+}
+function saveQ(c,r){
+  Object.assign(DATA[c].qs[r],{q:document.getElementById('e_q').value,img:edImg,a:document.getElementById('e_a').value});
+  save();closeEd();buildKey();
+  if(document.getElementById('modal').style.display=='flex'&&cur&&cur.c==c&&cur.r==r){renderQ();const a=document.getElementById('ans');a.textContent='';a.style.display='none';document.getElementById('revbtn').style.display='';document.getElementById('award').innerHTML=''}
+}
+function exportData(){
+  const out={type:'jeopardy_sets',version:1,sets:STORE.sets.map(s=>({name:s.name,base:s.base,data:s.data}))};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
+  a.download='jeopardy_questions.json';a.click();
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{
+    const d=JSON.parse(rd.result);
+    // 以前の形式(1セットだけ)にも対応
+    const list=Array.isArray(d)?[{name:f.name.replace(/\.json$/i,''),base:'',data:d}]:d.sets;
+    if(!list||!list.length||list.some(s=>!Array.isArray(s.data)||s.data.length!=5))throw 0;
+    let added=0,replaced=0,lastId=null;
+    list.forEach(s=>{
+      const ex=STORE.sets.find(x=>x.name==s.name);
+      if(ex&&confirm('「'+s.name+'」はすでにあります。読み込んだ内容で上書きしますか？\n(「キャンセル」で別のセットとして追加)')){ex.data=s.data;ex.base=s.base||'';lastId=ex.id;replaced++}
+      else{const n={id:newId(),name:ex?s.name+' (読み込み)':s.name,base:s.base||'',data:s.data};STORE.sets.push(n);lastId=n.id;added++}
+    });
+    STORE.cur=lastId;applySet();
+    alert('読み込みました。(追加 '+added+' / 上書き '+replaced+')\n問題セットの一覧から選べます。');
+  }catch(e){alert('読み込めませんでした。')}};
+  rd.readAsText(f);inp.value='';
+}
+function resetData(){
+  const s=curSet();
+  if(s.base=='default'){
+    if(confirm('「'+s.name+'」を最初の問題(6年 2学期)に戻しますか？')){s.data=clone(DEFAULT);applySet()}
+  }else if(s.base=='default_g5'){
+    if(confirm('「'+s.name+'」を最初の問題(5年 2学期)に戻しますか？')){s.data=clone(DEFAULT_G5);applySet()}
+  }else{
+    alert('「'+s.name+'」は自分で作ったセットなので、戻す元の問題がありません。');
+  }
+}
+
+/* ===== Google スプレッドシート連携 (CSV公開URL / コピー＆貼り付け) ===== */
+const UKEY='jeopardy_sheet_url';
+function parseDelimited(text,delim){
+  const rows=[];let row=[],cell='',inQ=false;
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(inQ){
+      if(ch=='"'&&text[i+1]=='"'){cell+='"';i++}
+      else if(ch=='"')inQ=false;
+      else cell+=ch;
+    }else{
+      if(ch=='"'&&cell=='')inQ=true;
+      else if(ch==delim){row.push(cell);cell=''}
+      else if(ch=='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+      else cell+=ch;
+    }
+  }
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+function parseSheetText(text){
+  const first=text.replace(/^\uFEFF/,'').split(/\r?\n/).find(l=>l.trim()!=='')||'';
+  const delim=first.includes('\t')?'\t':',';
+  let rows=parseDelimited(text,delim);
+  if(!rows.length)throw new Error('empty');
+  // 見出し行をスキップ
+  if(rows[0][0]&&(rows[0][0].trim()=='セット'||(rows[0][3]&&rows[0][3].trim()=='点数')))rows=rows.slice(1);
+  const bySet=new Map();
+  rows.forEach(r=>{
+    const setName=(r[0]||'').trim()||'スプレッドシート';
+    const catName=(r[1]||'').trim();
+    const sub=(r[2]||'').trim();
+    const pt=parseInt((r[3]||'').replace(/[^0-9]/g,''),10);
+    const q=(r[4]||'').trim();
+    const a=(r[5]||'').trim();
+    const img=(r[6]||'').trim();
+    if(!catName&&!q&&!a)return;
+    if(!bySet.has(setName))bySet.set(setName,[]);
+    const cats=bySet.get(setName);
+    let cat=cats.find(c=>c.cat==catName);
+    if(!cat){
+      if(cats.length>=5)return;
+      cat={cat:catName||('Category '+(cats.length+1)),sub:sub,qs:PTS.map(()=>null)};
+      cats.push(cat);
+    }else if(sub&&!cat.sub){cat.sub=sub}
+    let idx=PTS.indexOf(pt);
+    if(idx<0)idx=cat.qs.findIndex(x=>x===null);
+    if(idx>=0&&idx<5)cat.qs[idx]={q:q||'(問題を入力)',img:img,a:a||'(答えを入力)'};
+  });
+  const list=[];
+  bySet.forEach((cats,name)=>{
+    while(cats.length<5)cats.push({cat:'Category '+(cats.length+1),sub:'',qs:PTS.map(()=>null)});
+    cats.forEach(c=>{c.qs=c.qs.map(x=>x||{q:'(問題を入力)',img:'',a:'(答えを入力)'})});
+    list.push({name,data:cats});
+  });
+  if(!list.length)throw new Error('no_sets');
+  return list;
+}
+function mergeSheetSets(list,selectFirst){
+  let lastId=STORE.cur;
+  list.forEach((s,i)=>{
+    const ex=STORE.sets.find(x=>x.name==s.name);
+    if(ex){ex.data=s.data;if(i==0&&selectFirst)lastId=ex.id}
+    else{const n={id:newId(),name:s.name,base:'',data:s.data};STORE.sets.push(n);if(i==0&&selectFirst)lastId=n.id}
+  });
+  STORE.cur=lastId;applySet();
+}
+function normalizeSheetUrl(u){
+  u=u.trim();
+  if(!u)return '';
+  // pubhtml → pub?output=csv
+  if(/\/pubhtml(\?|$)/.test(u))return u.replace(/\/pubhtml(\?.*)?$/,(_,q)=>q?('/pub'+q+(q.includes('output=')?'':'&output=csv')):'/pub?output=csv');
+  // 通常の編集URL (/spreadsheets/d/ID/edit...) → export?format=csv
+  const m=u.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if(m&&!u.includes('/d/e/')&&!u.includes('output=csv')&&!u.includes('format=csv')){
+    const gid=(u.match(/gid=([0-9]+)/)||[])[1];
+    return 'https://docs.google.com/spreadsheets/d/'+m[1]+'/export?format=csv'+(gid?'&gid='+gid:'');
+  }
+  return u;
+}
+async function syncSheet(manual){
+  const inp=document.getElementById('sheet_url');
+  const st=document.getElementById('sheet_stat');
+  let url=manual?inp.value.trim():(localStorage.getItem(UKEY)||'');
+  if(!url){
+    if(manual){localStorage.removeItem(UKEY);st.textContent='URLを解除しました。'}
+    return;
+  }
+  const fetchUrl=normalizeSheetUrl(url);
+  if(manual){localStorage.setItem(UKEY,url);st.textContent='読み込み中...'}
+  try{
+    const res=await fetch(fetchUrl,{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const txt=await res.text();
+    const list=parseSheetText(txt);
+    mergeSheetSets(list,manual);
+    const now=new Date(),tm=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+    st.textContent='✅ シートから更新しました（'+list.map(s=>s.name).join('、')+' / '+tm+'）';
+    if(manual)alert('スプレッドシートから読み込みました！\nセット: '+list.map(s=>s.name).join('、'));
+  }catch(e){
+    if(manual){
+      st.textContent='❌ 読み込めませんでした。公開設定(CSV)とネット接続を確認してください。';
+      alert('読み込めませんでした。\n・スプレッドシートが「ウェブに公開（CSV）」になっているか\n・ネットにつながっているか\nを確認してください。\n※ネットがないときは「📋 表を貼り付け」が使えます。');
+    }else{
+      st.textContent='⚠️ オフラインのため、前回保存した問題を使っています。';
+    }
+  }
+}
+function openPaste(){
+  openEd(`<h3>📋 スプレッドシートから貼り付け</h3>
+  <p class="note">スプレッドシートの表（セット / カテゴリー / サブタイトル / 点数 / 問題 / 答え / 画像）をコピーして、下の枠に貼り付けてください。</p>
+  <textarea id="e_paste" style="height:220px;font-size:.85rem" placeholder="ここに貼り付け（Ctrl+V / Cmd+V）"></textarea>
+  <div class="edbtns"><button onclick="closeEd()">キャンセル</button><button style="background:#1976d2;color:#fff" onclick="applyPaste()">取り込む</button></div>`);
+}
+function applyPaste(){
+  const txt=document.getElementById('e_paste').value;
+  if(!txt.trim()){alert('表を貼り付けてください。');return}
+  try{
+    const list=parseSheetText(txt);
+    mergeSheetSets(list,true);
+    closeEd();
+    document.getElementById('sheet_stat').textContent='✅ 貼り付けから取り込みました（'+list.map(s=>s.name).join('、')+'）';
+    alert('取り込みました！\nセット: '+list.map(s=>s.name).join('、'));
+  }catch(e){alert('表を読み取れませんでした。列の順番（セット・カテゴリー・サブタイトル・点数・問題・答え・画像）を確認してください。')}
+}
+function csvEsc(v){v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCsv(){
+  const lines=['セット,カテゴリー,サブタイトル,点数,問題,答え,画像'];
+  STORE.sets.forEach(s=>s.data.forEach(c=>c.qs.forEach((q,i)=>{
+    lines.push([s.name,c.cat,c.sub,PTS[i],q.q,q.a,q.img&&q.img.startsWith('data:')?'':(q.img||'')].map(csvEsc).join(','));
+  })));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='jeopardy_template.csv';a.click();
+}
+// 起動時に保存済みのシートURLがあれば裏で自動更新
+(function initSheet(){
+  const u=localStorage.getItem(UKEY)||'';
+  const inp=document.getElementById('sheet_url');
+  if(inp)inp.value=u;
+  if(u)syncSheet(false);
+})();
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(document.getElementById('ed').style.display=='flex')closeEd()}});
+</script>
+</body>
+</html>
