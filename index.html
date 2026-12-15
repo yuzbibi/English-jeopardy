@@ -29,9 +29,9 @@ button{font-family:inherit;cursor:pointer}
 .tile.done{background:#283593;color:#3949ab;cursor:default;transform:none;text-shadow:none}
 .ebtn{position:absolute;top:3px;right:3px;width:26px;height:26px;border:none;border-radius:50%;background:#ffffffcc;color:#222;font-size:.85rem;padding:0;line-height:26px;opacity:.55}
 .ebtn:hover{opacity:1}
-#scores{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:14px 0 4px;flex-shrink:0}
-.team{background:#fff;color:#222;border-radius:16px;padding:10px 24px;text-align:center;min-width:155px;flex:1 1 140px;max-width:220px}
-.team .n{font-weight:bold;font-size:clamp(1.1rem,1.5vw,1.45rem)}.team .s{font-size:clamp(2.1rem,4vh,3.2rem);font-weight:bold;line-height:1.1;margin-top:2px}
+#scores{display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(6px,.9vw,12px);width:100%;max-width:1360px;margin:12px auto 4px;flex-shrink:0}
+.team{background:#fff;color:#222;border-radius:14px;padding:8px clamp(6px,1vw,18px);text-align:center;min-width:0;flex:1 1 0;max-width:220px}
+.team .n{font-weight:bold;font-size:clamp(.85rem,1.25vw,1.35rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.team .s{font-size:clamp(1.7rem,3.8vh,3rem);font-weight:bold;line-height:1.1;margin-top:2px}
 .tools{text-align:center;margin-top:8px}
 .tools button{margin:3px;padding:6px 14px;border-radius:6px;border:none}
 /* 問題画面 */
@@ -160,6 +160,8 @@ body.pc #q{font-size:clamp(1.9rem,3.4vw,3.1rem);max-width:86vw;line-height:1.4}
 body.pc #qimg{height:clamp(220px,36vh,380px);width:auto;max-width:78vw;object-fit:contain;margin-top:0;flex-shrink:0}
 body.pc #ans{font-size:clamp(1.9rem,3.6vw,3.2rem);max-width:92vw}
 body.mobile #game{padding:10px 10px 16px}
+body.mobile #scores{flex-wrap:wrap}
+body.mobile .team{min-width:92px;flex:1 1 92px}
 body.mobile .tile{height:clamp(64px,12vh,100px)}
 body.mobile #qwrap{gap:8px}
 body.mobile #q{font-size:clamp(1.4rem,5.5vw,2rem);max-width:94vw}
